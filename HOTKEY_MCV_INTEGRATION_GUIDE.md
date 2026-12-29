@@ -1,7 +1,7 @@
 # C&C3 热键生成基地车：实现原理与 ModLoader 集成指南
 
 > 写给后面接手 ModLoader 集成的人（HY4.1）。读完这份文档 + 看 `spawn_hotkey_mcv.py`，应该能独立把这个功能并进加载器。
-> 相关文件都在 `G:\workbuddy\CnC3ModLoader`。
+> 相关文件都在 `<工作目录>`。
 > 最后验证时间：2026-12-29 凌晨，对运行中的 `cnc3game.dat` 多次实测通过，换了存档、换了 MOD、重启进程都有效。
 
 ---
@@ -241,7 +241,7 @@ if (_windowedCheck.Checked)
 ```csharp
 private async Task StartMcvHotkeyAsync(Process game)
 {
-    string dir = AppContext.BaseDirectory;               // 或固定 G:\workbuddy\CnC3ModLoader
+    string dir = AppContext.BaseDirectory;               // 或固定 <工作目录>
     string script = Path.Combine(dir, "spawn_hotkey_mcv.py");
     if (!File.Exists(script))
     {

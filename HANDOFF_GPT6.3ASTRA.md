@@ -1,6 +1,6 @@
 # C&C3 纯热键生成基地车 —— 交接说明与待验证规格
 
-> 工作目录：`G:\workbuddy\CnC3ModLoader`（所有脚本与产物都在这里，不要改到别处）
+> 工作目录：`<工作目录>`（所有脚本与产物都在这里，不要改到别处）
 > 目标：在 C&C3 1.9（含 KWReloaded 1.91 / Tacitus 0.58 两个 MOD）中，**按一个热键即在鼠标指定位置生成任意阵营基地车**，不新增/占用支援技能槽、跨 MOD 通用、不崩溃。
 > 用户明确要求：**不要再走「新增支援技能加车」或「热键点击现有空投按钮」的替代路线**；要的是真正独立的对象创建热键。
 
@@ -10,20 +10,20 @@
 
 | 项目 | 值 |
 |---|---|
-| 游戏安装目录 | `J:\RedAlert\Command & Conquer 3` |
-| 主程序（实际加载） | `J:\RedAlert\Command & Conquer 3\RetailExe\1.9\cnc3game.dat` |
+| 游戏安装目录 | `<游戏目录>` |
+| 主程序（实际加载） | `<游戏目录>\RetailExe\1.9\cnc3game.dat` |
 | 1.9 SHA256 | `F20AB1ED7B3ED29134CAE1588348AA36E3C0C9D79665D21E4DE83B457FF20AF5` |
 | PE 布局 | imagebase `0x400000`，`.text` RVA `0x1000` / raw `0x1000`，故 **文件偏移 = VA − 0x400000** |
 | 分辨率 | `2560 x 1440`（`Options.ini` 已恢复） |
-| 加载器成品 | `G:\workbuddy\CnC3ModLoader\publish\CnC3ModLoader.exe`，日志 `%AppData%\CnC3ModLoader\loader.log` |
-| SDK 工作区 | `G:\workbuddy\CnC3ModSDK`（`BinaryAssetBuilder.exe`、`MakeBig.exe`） |
+| 加载器成品 | `<工作目录>\publish\CnC3ModLoader.exe`，日志 `%AppData%\CnC3ModLoader\loader.log` |
+| SDK 工作区 | `<SDK 目录>`（`BinaryAssetBuilder.exe`、`MakeBig.exe`） |
 | 基线 skudef | `KWReloaded_1.91.skudef` = `CHS.big` + 原版两个 BIG；`SPELLPATCH.big` **不引用** |
 
 ### 已完成（不要重做、不要回退）
 - 加载器：`-modconfig` 直启、junction 开关、默认无边框并记忆设置、后台运行、不置顶、鼠标边缘卷屏。
 - 4GB LAA：`cnc3game.dat` `0x0103 -> 0x0123`。
 - 汉化：`CHS.big` + `translate\zh.json`，统一译名（MARV 保留英文，Redeemer = 救世圣灵）。
-- **最终生效的 4 字节 OCL 补丁**：`J:\RedAlert\Command & Conquer 3\Core\1.7\patch7.big` 内 `data\static_common_7.bin` 文件偏移 `508272`，`CD 0D 97 DA`（`GDIDropPod`）改为 `F2 36 43 08`（`NODMCV`）。备份：`G:\workbuddy\CnC3ModLoader\ocl_patch\backup_patch7_4bytes.bin`。已实测空投砸出 NOD 基地车；`Core\1.0\StaticStream.big` 与 `KWReloaded_1.91_Streams.big` 上的旧补丁已还原。
+- **最终生效的 4 字节 OCL 补丁**：`<游戏目录>\Core\1.7\patch7.big` 内 `data\static_common_7.bin` 文件偏移 `508272`，`CD 0D 97 DA`（`GDIDropPod`）改为 `F2 36 43 08`（`NODMCV`）。备份：`<工作目录>\ocl_patch\backup_patch7_4bytes.bin`。已实测空投砸出 NOD 基地车；`Core\1.0\StaticStream.big` 与 `KWReloaded_1.91_Streams.big` 上的旧补丁已还原。
   - 这 4 字节在 Core 层，两个 MOD 共用，所以**「生成什么车」本身不需要按 MOD 配置**。
   - 三阵营基地车对象哈希：`GDIMCV 96 52 93 52`、`NODMCV F2 36 43 08`、`ScrinMCV 23 C7 4A 3F`。
 
@@ -106,7 +106,7 @@
 
 ---
 
-## 4. 现有脚本清单（`G:\workbuddy\CnC3ModLoader`）
+## 4. 现有脚本清单（`<工作目录>`）
 
 | 脚本 | 状态 / 用途 |
 |---|---|
@@ -123,7 +123,7 @@
 
 ## 5. 踩过的坑（附崩溃转储证据）
 
-崩溃转储目录：`C:\Users\alcj1\AppData\Local\CrashDumps\cnc3game.dat.*.dmp`
+崩溃转储目录：`%LOCALAPPDATA%\CrashDumps\cnc3game.dat.*.dmp`
 
 | # | 现象 / 异常 | 根因 | 结论 / 修复 |
 |---|---|---|---|
@@ -143,7 +143,7 @@
 ## 6. 操作规则（必须遵守）
 
 1. **不要自动关闭或重启游戏**（用户多次明确要求）。需要重启必须由用户手动操作。
-2. 工作目录固定 `G:\workbuddy\CnC3ModLoader`；不要改 `%AppData%` 里的 `Options.ini` 分辨率（保持 `2560 1440`）。
+2. 工作目录固定 `<工作目录>`；不要改 `%AppData%` 里的 `Options.ini` 分辨率（保持 `2560 1440`）。
 3. 任何进程内操作只允许**只读环形缓冲 + 精确字节恢复**；不调用游戏内部函数，除非参数已由真实捕获验证过。
 4. 钩子 shellcode 要 `pushfd; pushad` / `popad; popfd` 完整保护寄存器与标志，读写前 `cld`，所有缓冲区按实际写入步长足额申请。
 5. 每轮试验前先用只读校验确认目标地址字节与原始文件一致，避免残留钩子叠加。
@@ -171,7 +171,7 @@
 - 模板：`TheThingFactory::findTemplateByHash @ 0x006746B9`（哈希 `GDIMCV=0x52935296`、`NODMCV=0x084336F2`、`ScrinMCV=0x3F4AC723`）
 - 队伍：`players[0] = [[0x00BE4EE8]+0x24]` → `getDefaultTeam @ 0x00497969`
 - 落点/朝向/收尾：`setPosition @ 0x00672B7E`、`setOrientation @ 0x00672C28`、`onCreated @ 0x005DED5C`
-- 细节、伪代码、真实调用点证据与纠错见 `G:\workbuddy\CnC3ModLoader\FOUND_ThingFactory_newThing.md`。
+- 细节、伪代码、真实调用点证据与纠错见 `<工作目录>\FOUND_ThingFactory_newThing.md`。
 
 ---
 
@@ -181,7 +181,7 @@
   跨存档、跨 MOD（KWReloaded 1.91 / Tacitus）、重启进程均实测通过；GDI/NOD/Scrin 三辆都确认能选中、能移动、能展开、能建造。
 - 卸载：`unhook_mcv.py`（`--check` 只读检查 / 默认还原 6 字节并释放注入页）。
 - **给 ModLoader 的集成说明、完整地址表、C# 接入代码、踩坑与安全守则，全部写在
-  `G:/workbuddy/CnC3ModLoader/HOTKEY_MCV_INTEGRATION_GUIDE.md`**，接手请从这份开始读。
+  `<工作目录>/HOTKEY_MCV_INTEGRATION_GUIDE.md`**，接手请从这份开始读。
 - 重要纠错（覆盖本文档旧内容）：
   - 队伍必须用本地玩家 `[[0x00BE4EE8]+0x1C]`，**不是** `players[0]`（`+0x24`，当前存档是平民，造出来是白车不能动）。
   - Scrin 基地车模板名 `AlienMCV`，哈希 `0x30E33C29`；`0x3F4AC723` 是错的。

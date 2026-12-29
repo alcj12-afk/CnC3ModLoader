@@ -1,6 +1,6 @@
 # 追加结论（2026-12-28）：创建函数已定位 —— `ThingFactory::newThing` @ `0x006746D3`
 
-> 目标文件：`J:\RedAlert\Command & Conquer 3\RetailExe\1.9\cnc3game.dat`（SHA256 `F20AB1ED...FF20AF5`，VA = 基址 `0x400000`，文件偏移 = VA − 0x400000）
+> 目标文件：`<游戏目录>\RetailExe\1.9\cnc3game.dat`（SHA256 `F20AB1ED...FF20AF5`，VA = 基址 `0x400000`，文件偏移 = VA − 0x400000）
 > 结论全部来自静态反汇编（capstone）+ 对运行中进程的**只读**内存核对，未改过游戏内存、未调用过游戏函数。
 > 这份文档直接回答 HANDOFF 第 2 节「必测项 2 / 验收标准 B」。
 >
@@ -201,7 +201,7 @@ mov ecx,esi; call 0x005DED5C                                ; 收尾
 
 ## 8. 热键实现与实测（2026-12-28 深夜）
 
-脚本：`G:/workbuddy/CnC3ModLoader/spawn_hotkey_mcv.py`
+脚本：`<工作目录>/spawn_hotkey_mcv.py`
 
 - 钩 `0x7BB1DC`（`8B 47 60 8B 48 10`，每帧主线程，~30 次/秒），壳子里 `GetAsyncKeyState` 轮询：
   **F9=GDIMCV / F10=NODMCV / F11=ScrinMCV**（上升沿触发，一次按键一个）。

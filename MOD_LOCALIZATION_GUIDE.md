@@ -1,7 +1,7 @@
 # C&C3 / 凯恩之怒 MOD 汉化指南
 
 > 适用：SAGE 引擎的 C&C3 1.9 / Kane's Wrath MOD（已实测 KWReloaded 1.91、Tacitus 0.58）。
-> 工作目录：`G:\workbuddy\CnC3ModLoader`，全部脚本与备份都在这里。
+> 工作目录：`<工作目录>`，全部脚本与备份都在这里。
 > 前置依赖：`pyBIG`（`pyBIG.disk_archive.InDiskArchive`、`pyBIG.refpack`），Python 3。
 
 ---
@@ -10,7 +10,7 @@
 
 SAGE 加载一个 MOD 时按 `.skudef` 里的 `add-big` 顺序叠加 BIG 包。汉化要同时解决三个问题：
 
-1. **中文文本来源**：同名 `cnc3.csf` 采用 **「先加载优先」**。把一份含官方简中（约 9175 条）的 `CHS.big` 放在 `add-big` 靠前位置即可提供中文；我们手上的底本是 `J:\RedAlert\Command & Conquer 3\mods\TiberiumEssence1.6\CHS.big`。
+1. **中文文本来源**：同名 `cnc3.csf` 采用 **「先加载优先」**。把一份含官方简中（约 9175 条）的 `CHS.big` 放在 `add-big` 靠前位置即可提供中文；我们手上的底本是 `<游戏目录>\mods\TiberiumEssence1.6\CHS.big`。
 2. **MOD 自带英文会盖掉 CSF**：MOD 的 `data\mod.str` 按标签读取，同名标签若在 `mod.str` 里有英文，就优先显示英文；而且 `mod.str` 是**单字节读取，不能直接写 UTF-8 中文**。解决办法是把「已有中文译文」对应的整段 `LABEL:NAME ... End` 从 `mod.str` 删掉，让引擎回退到 `CHS.big` 的 CSF 中文。
 3. **字体**：MOD 的 `language.ini` 常强制 Eurostile 等英文字体，中文会显示成方块或空白。必须移除/禁用该字体覆盖（我们的最终方案没有引用 `language.ini`，只靠 `CHS.big` + 删英文段）。
 
@@ -51,7 +51,7 @@ End
 ## 3. 标准流程（以新增一个 MOD 为例）
 
 ### Step 0：备份
-把目标 MOD 的 `*_Misc.big` 和 `*.skudef` 复制到 `G:\workbuddy\CnC3ModLoader\backup\` 并留 `.cnbak` 后缀。`cn_build.py` 依赖这些备份作为干净源，每次都从备份重建，避免重复叠加。
+把目标 MOD 的 `*_Misc.big` 和 `*.skudef` 复制到 `<工作目录>\backup\` 并留 `.cnbak` 后缀。`cn_build.py` 依赖这些备份作为干净源，每次都从备份重建，避免重复叠加。
 
 ### Step 1：导出待翻文本
 编辑 `cn_export.py` 的 `TARGETS`，把键名改成新 MOD 的短名、值改成它的 `*_Misc.big` 文件名，然后运行：
@@ -68,7 +68,7 @@ python cn_export.py
 ### Step 2：翻译与术语校准
 按需要组合运行（顺序建议 2 → 3 → 4 → 5）：
 
-1. `python cn_translate.py`：Google gtx 机翻，断点续传，已内置代理 `http://192.168.100.1:7893` 和基础术语替换；也可直接人工编辑 `zh.json`。
+1. `python cn_translate.py`：Google gtx 机翻，断点续传，已内置代理 `http://<your-proxy>:7893` 和基础术语替换；也可直接人工编辑 `zh.json`。
 2. `python cn_official.py`：用 `translate\kw_official.json`（官方《凯恩之怒》简中 CSF 提取）按分类优先级 `NAME > UPGRADENAME > TYPE > UPGRADETYPE > APT/GUI > IDB > DESC` 校准译名。
 3. `python cn_polish.py`：统一术语并输出校对报告。
 4. `python cn_fix_types.py`：修 `TYPE` 类里 `Strong vs.` 的误译为「克制…」。

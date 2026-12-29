@@ -13,7 +13,7 @@
 
 ## 使用说明
 
-1. 首次运行请在「游戏目录」选择实际安装目录（默认 `J:\RedAlert\Command & Conquer 3`），并在「用户数据目录名」选择对应版本：`Command and Conquer 3 Tiberium Wars` 对应 `CNC3.exe`，`Command & Conquer 3 Kane's Wrath` 对应 `cnc3ep1.exe`。
+1. 首次运行请确认「游戏目录」指向实际安装目录（程序会尝试从注册表与常见安装位置自动探测，也可点「浏览」手动选择），并在「用户数据目录名」选择对应版本：`Command and Conquer 3 Tiberium Wars` 对应 `CNC3.exe`，`Command & Conquer 3 Kane's Wrath` 对应 `cnc3ep1.exe`。
 2. 选中列表中的 MOD，双击或点「启动所选 MOD」即可；也可点「启动原版 C&C3 / 启动凯恩之怒」进入无 MOD 游戏。
 3. 进入游戏后按 `F9 / F10 / F11` 即可在当前屏幕正中央生成对应阵营基地车（可选中、移动、展开成建造场，功能与正常单位一致）。
 4. 设置与日志保存在 `%AppData%\CnC3ModLoader\`：`settings.ini`（选项）与 `loader.log`（运行日志）。出现 `[MCV] hook site bytes mismatch` 时，说明当前游戏进程已注入过热键，重启游戏即可；脚本会随游戏进程退出自动释放。

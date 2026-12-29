@@ -11,7 +11,6 @@ namespace CnC3ModLoader;
 
 internal sealed class MainForm : Form
 {
-    private const string DefaultGameDir = @"J:\RedAlert\Command & Conquer 3";
     private const string DefaultLeaf = "Command and Conquer 3 Tiberium Wars";
     private const string KanesWrathLeaf = "Command & Conquer 3 Kane's Wrath";
 
@@ -185,7 +184,7 @@ internal sealed class MainForm : Form
         Controls.Add(_mapGroup);
         Controls.Add(_logGroup);
 
-        FormClosing += (_, _) => WindowBorderless.Shutdown();
+        FormClosing += (_, _) => { SaveSettings(); WindowBorderless.Shutdown(); };
         InitPaths();
         LoadSettings();
         ApplyLanguage();
@@ -247,11 +246,17 @@ internal sealed class MainForm : Form
                     _windowedCheck.Checked = line.Substring("Borderless=".Length).Trim() == "1";
                 else if (line.StartsWith("McvHotkey=", StringComparison.OrdinalIgnoreCase))
                     _mcvHotkeyCheck.Checked = line.Substring("McvHotkey=".Length).Trim() == "1";
+                else if (line.StartsWith("GameDir=", StringComparison.OrdinalIgnoreCase))
+                {
+                    string val = line.Substring("GameDir=".Length).Trim();
+                    if (!string.IsNullOrWhiteSpace(val)) _gameDirBox.Text = val;
+                }
                 else if (line.StartsWith("Resolution=", StringComparison.OrdinalIgnoreCase))
                 {
                     string val = line.Substring("Resolution=".Length).Trim();
                     int idx = _resCombo.Items.IndexOf(val);
                     if (idx >= 0) _resCombo.SelectedIndex = idx;
+                    else if (val == "Keep current" || val == "保持当前") _resCombo.SelectedIndex = 0;
                 }
                 else if (line.StartsWith("Lang=", StringComparison.OrdinalIgnoreCase))
                 {
@@ -270,19 +275,69 @@ internal sealed class MainForm : Form
         {
             string? dir = Path.GetDirectoryName(SettingsFile);
             if (dir != null) Directory.CreateDirectory(dir);
-            string res = _resCombo.SelectedIndex <= 0 ? "保持当前" : _resCombo.SelectedItem?.ToString() ?? "保持当前";
+            string res = _resCombo.SelectedIndex <= 0
+                ? (Lang.Current == "en" ? "Keep current" : "保持当前")
+                : _resCombo.SelectedItem?.ToString() ?? "Keep current";
             File.WriteAllText(SettingsFile,
                 "Borderless=" + (_windowedCheck.Checked ? "1" : "0") + "\n" +
                 "McvHotkey=" + (_mcvHotkeyCheck.Checked ? "1" : "0") + "\n" +
+                "GameDir=" + GameDir + "\n" +
                 "Resolution=" + res + "\n" +
                 "Lang=" + Lang.Current + "\n");
         }
         catch { /* 设置保存失败不影响主功能 */ }
     }
 
+    private static string DetectGameDir()
+    {
+        string? custom = Environment.GetEnvironmentVariable("CNC3_GAME_DIR");
+        if (!string.IsNullOrWhiteSpace(custom) && File.Exists(Path.Combine(custom.Trim(), "CNC3.exe")))
+            return custom.Trim();
+
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+            using var key = baseKey.OpenSubKey(@"SOFTWARE\Electronic Arts\Electronic Arts\Command and Conquer 3");
+            if (key != null)
+            {
+                foreach (string name in new[] { "InstallDir", "InstallPath", "GameDir", "Path" })
+                {
+                    string? val = key.GetValue(name) as string;
+                    if (!string.IsNullOrWhiteSpace(val) && File.Exists(Path.Combine(val.Trim(), "CNC3.exe")))
+                        return val.Trim();
+                }
+            }
+        }
+        catch { }
+
+        var candidates = new List<string>
+        {
+            @"C:\Program Files (x86)\Electronic Arts\Command & Conquer 3",
+            @"C:\Program Files\Electronic Arts\Command & Conquer 3",
+            @"C:\Program Files (x86)\Command & Conquer 3",
+            @"C:\Program Files\Command & Conquer 3"
+        };
+        try
+        {
+            foreach (string drive in Directory.GetLogicalDrives())
+            {
+                string root = drive.TrimEnd('\\');
+                candidates.Add(root + @"\Command & Conquer 3");
+                candidates.Add(root + @"\Games\Command & Conquer 3");
+                candidates.Add(root + @"\RedAlert\Command & Conquer 3");
+            }
+        }
+        catch { }
+
+        foreach (string dir in candidates)
+            if (File.Exists(Path.Combine(dir, "CNC3.exe"))) return dir;
+
+        return "";
+    }
+
     private void InitPaths()
     {
-        _gameDirBox.Text = DefaultGameDir;
+        _gameDirBox.Text = DetectGameDir();
         _leafBox.Items.Clear();
         _leafBox.Items.Add(DefaultLeaf);
         _leafBox.Items.Add(KanesWrathLeaf);
